@@ -2,7 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { ToastrService } from 'ngx-toastr';
+import { distinctUntilChanged, map } from 'rxjs';
 import { ANDROID_APP } from '../constants/android-app';
+import { UserPreferences } from '../models/user-settings.model';
+import { AuthApiService } from './auth-api.service';
+import { ReminderService } from './reminder.service';
+import { UserService } from './user.service';
 
 interface GithubRelease {
   tag_name: string;
@@ -14,6 +19,9 @@ interface GithubRelease {
 @Injectable({ providedIn: 'root' })
 export class NativeAppService {
   private readonly toastr = inject(ToastrService);
+  private readonly auth = inject(AuthApiService);
+  private readonly userService = inject(UserService);
+  private readonly reminders = inject(ReminderService);
 
   readonly isNative = Capacitor.isNativePlatform();
 
@@ -27,6 +35,29 @@ export class NativeAppService {
     });
 
     this.checkForUpdate();
+    this.syncReminders();
+  }
+
+  /**
+   * Reminders are set in Settings (here or on the website), so pick up the saved ones on every launch
+   * and login. Logging out removes them, so the next person on this phone doesn't get them.
+   */
+  private syncReminders(): void {
+    this.reminders.init();
+    this.auth.userProfile$.pipe(
+      map(profile => (profile ? profile.id : null)),
+      distinctUntilChanged()
+    ).subscribe(userId => {
+      if (!userId || this.auth.getUserRole() !== 'User') {
+        this.reminders.clear().catch(() => undefined);
+        return;
+      }
+      this.userService.getPreferences(true).subscribe(res => {
+        const reminders = (res?.data as UserPreferences | null)?.reminders;
+        // Offline or failed: keep what's already scheduled on the phone
+        if (reminders) this.reminders.apply(reminders).catch(() => undefined);
+      });
+    });
   }
 
   /**

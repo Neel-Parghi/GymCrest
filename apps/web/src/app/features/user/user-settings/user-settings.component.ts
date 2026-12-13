@@ -8,16 +8,31 @@ import { AuthApiService } from '../../../core/services/auth-api.service';
 import { MemberService } from '../../../core/services/member.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { ConfirmationService } from '../../../core/services/confirmation.service';
+import { NativeAppService } from '../../../core/services/native-app.service';
+import { ReminderService } from '../../../core/services/reminder.service';
+import { ANDROID_APP } from '../../../core/constants/android-app';
 import { DropdownComponent } from '../../../shared/components/dropdown/dropdown.component';
 import { macroCalorieSplit } from '../../../shared/utils/nutrition';
 import {
   ACTIVITY_LEVELS, DIET_TYPES, DietType, FITNESS_GOALS, FitnessGoalId, goalLabel, toGoalId
 } from '../../../shared/constants/fitness-preferences';
 import {
-  DashboardForm, FitnessForm, NotificationsForm, UserPreferences
+  DashboardForm, FitnessForm, NotificationsForm, ReminderSettings, RemindersForm, UserPreferences
 } from '../../../core/models/user-settings.model';
 
 const WEIGHT_STEP = 0.5;
+
+/** Bit per weekday, bit 0 = Sunday (same as the server). Listed Monday first. */
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0].map(day => {
+  const name = new Date(2024, 0, 7 + day).toLocaleDateString('en-IN', { weekday: 'long' }); // 7 Jan 2024 was a Sunday
+  return { bit: 1 << day, name, short: name.charAt(0) };
+});
+
+const DEFAULT_REMINDERS: ReminderSettings = {
+  gymEnabled: false, gymTime: '18:00', gymDays: 127,
+  waterEnabled: false, waterIntervalHours: 2, waterStart: '09:00', waterEnd: '21:00',
+  proteinEnabled: false, proteinTime: '19:00'
+};
 
 @Component({
   selector: 'app-user-settings',
@@ -34,6 +49,12 @@ export class UserSettingsComponent implements OnInit {
   private authService = inject(AuthApiService);
   private memberService = inject(MemberService);
   private destroyRef = inject(DestroyRef);
+  private reminderService = inject(ReminderService);
+
+  readonly isNativeApp = inject(NativeAppService).isNative;
+  readonly androidApkUrl = ANDROID_APP.downloadUrl;
+  readonly weekdays = WEEKDAYS;
+  readonly waterIntervals = [1, 2, 3, 4];
 
   readonly goals = FITNESS_GOALS;
   readonly dietTypes = DIET_TYPES;
@@ -62,20 +83,44 @@ export class UserSettingsComponent implements OnInit {
     showGymBuddy: new FormControl(true, { nonNullable: true })
   });
 
+  readonly remindersForm = new FormGroup<RemindersForm>({
+    gymEnabled: new FormControl(false, { nonNullable: true }),
+    gymTime: new FormControl(DEFAULT_REMINDERS.gymTime, { nonNullable: true }),
+    gymDays: new FormControl(DEFAULT_REMINDERS.gymDays, { nonNullable: true }),
+    waterEnabled: new FormControl(false, { nonNullable: true }),
+    waterIntervalHours: new FormControl(DEFAULT_REMINDERS.waterIntervalHours, { nonNullable: true }),
+    waterStart: new FormControl(DEFAULT_REMINDERS.waterStart, { nonNullable: true }),
+    waterEnd: new FormControl(DEFAULT_REMINDERS.waterEnd, { nonNullable: true }),
+    proteinEnabled: new FormControl(false, { nonNullable: true }),
+    proteinTime: new FormControl(DEFAULT_REMINDERS.proteinTime, { nonNullable: true })
+  });
+
+  readonly reminders = toSignal(
+    this.remindersForm.valueChanges.pipe(map(() => this.remindersForm.getRawValue()), startWith(this.remindersForm.getRawValue())),
+    { requireSync: true }
+  );
+
+  /** "HH:mm" strings compare correctly as text */
+  readonly waterRangeInvalid = computed(() => {
+    const r = this.reminders();
+    return r.waterEnabled && (!r.waterStart || !r.waterEnd || r.waterEnd <= r.waterStart);
+  });
+
   private readonly fitness = toSignal(
     this.fitnessForm.valueChanges.pipe(map(() => this.fitnessForm.getRawValue()), startWith(this.fitnessForm.getRawValue())),
     { requireSync: true }
   );
 
   private readonly formChanges = toSignal(
-    merge(this.fitnessForm.valueChanges, this.notificationsForm.valueChanges, this.dashboardForm.valueChanges)
+    merge(this.fitnessForm.valueChanges, this.notificationsForm.valueChanges, this.dashboardForm.valueChanges,
+      this.remindersForm.valueChanges)
       .pipe(scan(count => count + 1, 0)),
     { initialValue: 0 }
   );
 
   readonly isDirty = computed(() => {
     this.formChanges();
-    return this.fitnessForm.dirty || this.notificationsForm.dirty || this.dashboardForm.dirty;
+    return this.fitnessForm.dirty || this.notificationsForm.dirty || this.dashboardForm.dirty || this.remindersForm.dirty;
   });
 
   /**
@@ -155,6 +200,25 @@ export class UserSettingsComponent implements OnInit {
       emailNotifications: data.emailNotificationsEnabled ?? true
     });
     this.dashboardForm.reset({ showGymBuddy: data.showGymBuddy ?? true });
+    this.remindersForm.reset({ ...DEFAULT_REMINDERS, ...data.reminders });
+  }
+
+  isGymDay(bit: number): boolean {
+    return (this.reminders().gymDays & bit) !== 0;
+  }
+
+  toggleGymDay(bit: number): void {
+    const control = this.remindersForm.controls.gymDays;
+    const next = control.value ^ bit;
+    if (!next) return; // keep at least one day
+    control.setValue(next);
+    control.markAsDirty();
+  }
+
+  setWaterInterval(hours: number): void {
+    const control = this.remindersForm.controls.waterIntervalHours;
+    control.setValue(hours);
+    control.markAsDirty();
   }
 
   private goalOrActivityChanged(): boolean {
@@ -187,13 +251,19 @@ export class UserSettingsComponent implements OnInit {
       this.notificationService.error('Please check the highlighted values.');
       return;
     }
+    const reminders = this.remindersForm.getRawValue();
+    if (this.waterRangeInvalid() || [reminders.gymTime, reminders.waterStart, reminders.waterEnd, reminders.proteinTime].some(t => !t)) {
+      this.notificationService.error('Please check the reminder times. Water reminders need an end time after the start.');
+      return;
+    }
 
     this.isSaving.set(true);
     const notifications = this.notificationsForm.getRawValue();
     const payload = {
       ...this.fitnessForm.getRawValue(),
       emailNotificationsEnabled: notifications.emailNotifications,
-      showGymBuddy: this.dashboardForm.getRawValue().showGymBuddy
+      showGymBuddy: this.dashboardForm.getRawValue().showGymBuddy,
+      reminders
     };
 
     this.userService.updatePreferences(payload).subscribe({
@@ -202,14 +272,27 @@ export class UserSettingsComponent implements OnInit {
         this.fitnessForm.markAsPristine();
         this.notificationsForm.markAsPristine();
         this.dashboardForm.markAsPristine();
+        this.remindersForm.markAsPristine();
         this.fitnessForm.updateValueAndValidity();
-        this.notificationService.success('Settings saved.');
+        this.applyReminders(reminders);
       },
       error: () => {
         this.isSaving.set(false);
         this.notificationService.error('Failed to save settings.');
       }
     });
+  }
+
+  /** In the Android app, (re)schedule the reminders on this phone right away. */
+  private async applyReminders(reminders: ReminderSettings): Promise<void> {
+    const result = await this.reminderService.apply(reminders).catch(() => 'failed' as const);
+    if (result === 'blocked') {
+      this.notificationService.warning('Settings saved, but notifications are blocked. Allow them for GymCrest in your phone settings.');
+    } else if (result === 'failed') {
+      this.notificationService.warning('Settings saved, but the reminders could not be set on this phone.');
+    } else {
+      this.notificationService.success('Settings saved.');
+    }
   }
 
   async rebuildPlans(): Promise<void> {

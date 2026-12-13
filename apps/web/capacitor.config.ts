@@ -13,6 +13,11 @@ const config: CapacitorConfig = {
       insetsHandling: 'native',
       // Light icons on the dark brand background
       style: 'DARK'
+    },
+    LocalNotifications: {
+      // White G for the status bar (res/drawable-*/ic_stat_notify.png), tinted navy in the notification
+      smallIcon: 'ic_stat_notify',
+      iconColor: '#0a1f44'
     }
   }
 };

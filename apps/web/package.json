@@ -26,6 +26,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
     "@vercel/analytics": "^1.4.1",
     "canvas-confetti": "^1.9.3",
     "chart.js": "^4.5.1",
