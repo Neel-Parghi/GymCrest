@@ -8,6 +8,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { CONSTANTS } from '../../../core/constants/constants';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { STORAGE_KEYS } from '../../../shared/utils/storage-keys';
+import { NativeAppService } from '../../../core/services/native-app.service';
 
 @Component({
   selector: 'app-register',
@@ -24,6 +25,8 @@ export class RegisterComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private notification = inject(NotificationService);
+  /** The Android app is for members only: gyms are set up on the website */
+  readonly isNativeApp = inject(NativeAppService).isNative;
 
   registerForm = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(30)]],
@@ -53,12 +56,14 @@ export class RegisterComponent {
 
   ngOnInit(): void {
     const as = this.route.snapshot.queryParamMap.get('as');
-    if (as === 'owner') this.selectedRole = 'GymOwner';
+    if (this.isNativeApp) this.selectedRole = 'User';
+    else if (as === 'owner') this.selectedRole = 'GymOwner';
     else if (as === 'member') this.selectedRole = 'User';
     this.rememberIntendedPlan();
   }
 
   setRole(role: 'User' | 'GymOwner' | null) {
+    if (this.isNativeApp) return;
     this.selectedRole = role;
     const as = role === 'GymOwner' ? 'owner' : role === 'User' ? 'member' : null;
     const plan = role === 'GymOwner' ? this.route.snapshot.queryParamMap.get('plan') : null;

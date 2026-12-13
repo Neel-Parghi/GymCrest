@@ -14,8 +14,13 @@
         <div class="hero-visual-card">
           <div class="hero-content">
             <h1 class="hero-title">Train smarter. See your progress.</h1>
-            <p class="hero-subtitle">Plan workouts, log meals and track every rep, whether you train on your own or with
-              a gym. Gym owners and trainers run their members, plans and billing here too.</p>
+            @if (isNativeApp) {
+              <p class="hero-subtitle">Plan workouts, log meals and track every rep, whether you train on your own or with
+                a gym.</p>
+            } @else {
+              <p class="hero-subtitle">Plan workouts, log meals and track every rep, whether you train on your own or with
+                a gym. Gym owners and trainers run their members, plans and billing here too.</p>
+            }
           </div>
         </div>
       </section>

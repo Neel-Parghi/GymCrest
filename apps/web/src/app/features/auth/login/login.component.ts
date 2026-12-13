@@ -8,6 +8,7 @@ import { AuthApiService } from '../../../core/services/auth-api.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { CONSTANTS } from '../../../core/constants/constants';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
+import { NativeAppService } from '../../../core/services/native-app.service';
 
 @Component({
   selector: 'app-login',
@@ -23,6 +24,8 @@ export class LoginComponent {
   private authApiService = inject(AuthApiService);
   private route = inject(ActivatedRoute);
   private notification = inject(NotificationService);
+  /** The Android app is for members; gym owners use the website */
+  readonly isNativeApp = inject(NativeAppService).isNative;
 
   ngOnInit(): void {
     if (this.route.snapshot.queryParamMap.get('setupSuccess') === 'true') {
