@@ -287,6 +287,55 @@
       </div>
     </section>
 
+    <!-- Android app only: daily steps from Health Connect (phone + watch) -->
+    @if (steps.state() !== 'off') {
+      <section class="card area-steps">
+        <div class="card-head">
+          <h2><span class="head-icon" data-tone="good"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i></span>Steps</h2>
+          @if (steps.state() === 'ready') {
+            <span class="card-count">Goal {{ stepGoal | number }}</span>
+          }
+        </div>
+
+        @switch (steps.state()) {
+          @case ('ready') {
+            <div class="steps-today">
+              <span class="steps-value">{{ steps.today() | number }}</span>
+              <span class="steps-label">steps today</span>
+            </div>
+            <div class="track"><span class="fill" [style.width.%]="stepsPct()"></span></div>
+            <div class="steps-week" role="img" [attr.aria-label]="stepsWeekLabel()">
+              @for (day of stepWeek(); track day.key) {
+                <div class="steps-day" [class.today]="day.isToday" [class.met]="day.met">
+                  <span class="steps-bar-wrap"><span class="steps-bar" [style.height.%]="day.pct"></span></span>
+                  <span class="steps-day-label">{{ day.label }}</span>
+                </div>
+              }
+            </div>
+          }
+          @case ('connect') {
+            <p class="empty">See your daily steps from this phone and your watch, through Google's Health Connect.</p>
+            <button type="button" class="btn-soft" (click)="steps.connect()">Connect Health Connect</button>
+          }
+          @case ('denied') {
+            <p class="empty">GymCrest isn't allowed to read your steps yet. Allow "Steps" for GymCrest in Health Connect.</p>
+            <button type="button" class="btn-soft" (click)="steps.openHealthConnect()">Open Health Connect</button>
+          }
+          @case ('unavailable') {
+            <p class="empty">Counting steps needs Google's free Health Connect app on this phone.</p>
+            <a class="btn-soft" [href]="healthConnectPlayUrl">Get Health Connect</a>
+          }
+          @case ('error') {
+            <p class="empty">Couldn't read your steps just now.</p>
+            <button type="button" class="btn-soft" (click)="steps.refresh()">Try again</button>
+          }
+          @default {
+            <p class="empty">Loading your steps…</p>
+          }
+        }
+      </section>
+    }
+
     <section class="card area-body">
       <div class="card-head">
         <h2><span class="head-icon" data-tone="info"><i class="fa-solid fa-weight-scale" aria-hidden="true"></i></span>Body composition</h2>

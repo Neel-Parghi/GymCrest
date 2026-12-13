@@ -25,6 +25,10 @@ import {
   UserDashboardSummary, WeekDay, WeekDayState
 } from '../../../core/models/user-dashboard.model';
 import { greetingFor } from '../../../shared/utils/greeting';
+import { HEALTH_CONNECT_PLAY_URL, StepCounterService } from '../../../core/services/step-counter.service';
+
+/** Daily step goal for the steps card. Fixed for now; can become a setting later. */
+const STEP_GOAL = 8000;
 
 const WEEK_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const RING_RADII = { calories: 58, active: 44, goal: 30 };
@@ -53,6 +57,26 @@ export class UserDashboardComponent implements OnInit {
   private platformId = inject(PLATFORM_ID);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+
+  // Steps card (Android app only)
+  readonly steps = inject(StepCounterService);
+  readonly stepGoal = STEP_GOAL;
+  readonly healthConnectPlayUrl = HEALTH_CONNECT_PLAY_URL;
+  readonly stepsPct = computed(() => Math.min(100, Math.round((this.steps.today() / STEP_GOAL) * 100)));
+  /** Bars for the last 7 days, scaled to the goal or the best day if that's higher */
+  readonly stepWeek = computed(() => {
+    const days = this.steps.days();
+    const max = Math.max(STEP_GOAL, ...days.map(d => d.steps));
+    return days.map((d, i) => ({
+      key: d.date.toDateString(),
+      label: d.date.toLocaleDateString('en-IN', { weekday: 'narrow' }),
+      isToday: i === days.length - 1,
+      met: d.steps >= STEP_GOAL,
+      pct: Math.max(4, Math.round((d.steps / max) * 100))
+    }));
+  });
+  readonly stepsWeekLabel = computed(() => 'Steps, last 7 days: ' + this.steps.days()
+    .map(d => `${d.date.toLocaleDateString('en-IN', { weekday: 'short' })} ${d.steps}`).join(', '));
 
   readonly today = new Date();
   readonly greeting = greetingFor(this.today.getHours());
@@ -227,6 +251,7 @@ export class UserDashboardComponent implements OnInit {
 
     this.loadSummary();
     this.loadNutrition();
+    this.steps.refresh();
     this.loadAnnouncements();
 
     this.authService.userProfile$.pipe(
