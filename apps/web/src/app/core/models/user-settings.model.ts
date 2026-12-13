@@ -19,6 +19,32 @@ export interface DashboardForm {
   showGymBuddy: FormControl<boolean>;
 }
 
+/** Phone reminders. Stored on the server, scheduled on the device by the Android app. Times are "HH:mm". */
+export interface ReminderSettings {
+  gymEnabled: boolean;
+  gymTime: string;
+  /** One bit per weekday: bit 0 = Sunday … bit 6 = Saturday. 127 = every day. */
+  gymDays: number;
+  waterEnabled: boolean;
+  waterIntervalHours: number;
+  waterStart: string;
+  waterEnd: string;
+  proteinEnabled: boolean;
+  proteinTime: string;
+}
+
+export interface RemindersForm {
+  gymEnabled: FormControl<boolean>;
+  gymTime: FormControl<string>;
+  gymDays: FormControl<number>;
+  waterEnabled: FormControl<boolean>;
+  waterIntervalHours: FormControl<number>;
+  waterStart: FormControl<string>;
+  waterEnd: FormControl<string>;
+  proteinEnabled: FormControl<boolean>;
+  proteinTime: FormControl<string>;
+}
+
 export interface UserPreferences {
   primaryGoal?: string;
   activityLevel?: ActivityLevel | null;
@@ -36,6 +62,7 @@ export interface UserPreferences {
   autoCaloriesBurn?: number;
   emailNotificationsEnabled?: boolean;
   showGymBuddy?: boolean;
+  reminders?: ReminderSettings;
 }
 
 export interface SuggestedTargets {

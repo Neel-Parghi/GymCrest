@@ -142,6 +142,89 @@
       </section>
 
       <div class="side-stack">
+        <section class="card" [formGroup]="remindersForm">
+          <div class="card-head">
+            <h2>Reminders</h2>
+            @if (!isNativeApp) {
+              <p>They ring on your phone in the <a [href]="androidApkUrl" class="btn-link">GymCrest Android app</a>.
+                Set them here or in the app.</p>
+            }
+          </div>
+
+          <label class="toggle-row">
+            <span class="toggle-text">
+              <span class="toggle-title">Gym time</span>
+              <span class="toggle-desc">A nudge to train on the days you pick.</span>
+            </span>
+            <input type="checkbox" role="switch" class="switch" formControlName="gymEnabled">
+          </label>
+          @if (reminders().gymEnabled) {
+            <div class="reminder-options">
+              <label class="field">
+                <span>At</span>
+                <span class="input-unit"><input type="time" formControlName="gymTime" required></span>
+              </label>
+              <div class="field">
+                <span id="gym-days-label">On</span>
+                <div class="day-row" role="group" aria-labelledby="gym-days-label">
+                  @for (day of weekdays; track day.bit) {
+                    <button type="button" class="day" [class.selected]="isGymDay(day.bit)"
+                      [attr.aria-pressed]="isGymDay(day.bit)" [attr.aria-label]="day.name"
+                      (click)="toggleGymDay(day.bit)">{{ day.short }}</button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <label class="toggle-row">
+            <span class="toggle-text">
+              <span class="toggle-title">Drink water</span>
+              <span class="toggle-desc">Regular reminders through the day.</span>
+            </span>
+            <input type="checkbox" role="switch" class="switch" formControlName="waterEnabled">
+          </label>
+          @if (reminders().waterEnabled) {
+            <div class="reminder-options">
+              <div class="field">
+                <span id="water-every-label">Every</span>
+                <div class="day-row" role="radiogroup" aria-labelledby="water-every-label">
+                  @for (hours of waterIntervals; track hours) {
+                    <button type="button" role="radio" class="day" [class.selected]="reminders().waterIntervalHours === hours"
+                      [attr.aria-checked]="reminders().waterIntervalHours === hours" (click)="setWaterInterval(hours)">{{ hours }} h</button>
+                  }
+                </div>
+              </div>
+              <div class="time-pair">
+                <label class="field">
+                  <span>From</span>
+                  <span class="input-unit"><input type="time" formControlName="waterStart" required></span>
+                </label>
+                <label class="field">
+                  <span>Until</span>
+                  <span class="input-unit" [class.invalid]="waterRangeInvalid()"><input type="time" formControlName="waterEnd" required></span>
+                </label>
+              </div>
+            </div>
+          }
+
+          <label class="toggle-row">
+            <span class="toggle-text">
+              <span class="toggle-title">Protein shake</span>
+              <span class="toggle-desc">Once a day, for your whey or protein meal.</span>
+            </span>
+            <input type="checkbox" role="switch" class="switch" formControlName="proteinEnabled">
+          </label>
+          @if (reminders().proteinEnabled) {
+            <div class="reminder-options">
+              <label class="field">
+                <span>At</span>
+                <span class="input-unit"><input type="time" formControlName="proteinTime" required></span>
+              </label>
+            </div>
+          }
+        </section>
+
         <section class="card" [formGroup]="notificationsForm">
           <div class="card-head">
             <h2>Notifications</h2>
