@@ -283,8 +283,51 @@ namespace GymCrest.Application.Modules.Users.Services
                 ActivityLevel = user.Preference?.ActivityLevel,
                 TrainingDaysPerWeek = user.Preference?.TrainingDaysPerWeek,
                 EmailNotificationsEnabled = user.Preference?.EmailNotificationsEnabled ?? true,
-                ShowGymBuddy = user.Preference?.ShowGymBuddy ?? true
+                ShowGymBuddy = user.Preference?.ShowGymBuddy ?? true,
+                Reminders = ToReminderSettings(user.Preference)
             };
+        }
+
+        private static ReminderSettingsDto ToReminderSettings(UserPreference? p)
+        {
+            ReminderSettingsDto defaults = new();
+            if (p == null) return defaults;
+            return new ReminderSettingsDto
+            {
+                GymEnabled = p.GymReminderEnabled,
+                GymTime = p.GymReminderTime ?? defaults.GymTime,
+                GymDays = p.GymReminderDays,
+                WaterEnabled = p.WaterReminderEnabled,
+                WaterIntervalHours = p.WaterReminderIntervalHours,
+                WaterStart = p.WaterReminderStart ?? defaults.WaterStart,
+                WaterEnd = p.WaterReminderEnd ?? defaults.WaterEnd,
+                ProteinEnabled = p.ProteinReminderEnabled,
+                ProteinTime = p.ProteinReminderTime ?? defaults.ProteinTime
+            };
+        }
+
+        private static void ApplyReminderSettings(UserPreference p, ReminderSettingsDto r)
+        {
+            static string Time(string value, string label) =>
+                TimeOnly.TryParseExact(value, "HH:mm", out TimeOnly t)
+                    ? t.ToString("HH:mm")
+                    : throw new ArgumentException($"{label} reminder: enter a time like 18:30.");
+
+            string waterStart = Time(r.WaterStart, "Water");
+            string waterEnd = Time(r.WaterEnd, "Water");
+            if (r.WaterEnabled && string.CompareOrdinal(waterEnd, waterStart) <= 0)
+                throw new ArgumentException("Water reminder: the end time must be after the start time.");
+
+            p.GymReminderEnabled = r.GymEnabled;
+            p.GymReminderTime = Time(r.GymTime, "Gym");
+            // No days picked means every day, so turning it on always does something
+            p.GymReminderDays = (r.GymDays & 127) == 0 ? 127 : r.GymDays & 127;
+            p.WaterReminderEnabled = r.WaterEnabled;
+            p.WaterReminderIntervalHours = Math.Clamp(r.WaterIntervalHours, 1, 4);
+            p.WaterReminderStart = waterStart;
+            p.WaterReminderEnd = waterEnd;
+            p.ProteinReminderEnabled = r.ProteinEnabled;
+            p.ProteinReminderTime = Time(r.ProteinTime, "Protein");
         }
 
         public async Task UpdateMyPreferencesAsync(UpdateUserPreferenceDto dto)
@@ -320,6 +363,7 @@ namespace GymCrest.Application.Modules.Users.Services
                 : user.Preference.TrainingDaysPerWeek;
             user.Preference.EmailNotificationsEnabled = dto.EmailNotificationsEnabled ?? true;
             user.Preference.ShowGymBuddy = dto.ShowGymBuddy ?? true;
+            if (dto.Reminders != null) ApplyReminderSettings(user.Preference, dto.Reminders);
             user.Preference.ModifiedOn = DateTime.UtcNow;
 
             await _userRepository.UpdateUserAsync(user);

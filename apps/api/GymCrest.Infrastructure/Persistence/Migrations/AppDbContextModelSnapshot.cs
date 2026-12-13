@@ -2618,6 +2618,15 @@ namespace GymCrest.Infrastructure.Persistence.Migrations
                     b.Property<string>("ExperienceLevel")
                         .HasColumnType("text");
 
+                    b.Property<int>("GymReminderDays")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("GymReminderEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("GymReminderTime")
+                        .HasColumnType("text");
+
                     b.Property<string>("Limitations")
                         .HasColumnType("text");
 
@@ -2628,6 +2637,12 @@ namespace GymCrest.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PrimaryGoal")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("ProteinReminderEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ProteinReminderTime")
                         .HasColumnType("text");
 
                     b.Property<bool>("ShowGymBuddy")
@@ -2662,6 +2677,18 @@ namespace GymCrest.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("WaterReminderEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("WaterReminderEnd")
+                        .HasColumnType("text");
+
+                    b.Property<int>("WaterReminderIntervalHours")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("WaterReminderStart")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

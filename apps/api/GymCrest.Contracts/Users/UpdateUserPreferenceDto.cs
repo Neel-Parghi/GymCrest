@@ -16,6 +16,9 @@ namespace GymCrest.Contracts.Users
 
         public bool? EmailNotificationsEnabled { get; set; }
         public bool? ShowGymBuddy { get; set; }
+
+        /// <summary>null keeps the saved reminders</summary>
+        public ReminderSettingsDto? Reminders { get; set; }
     }
 
     public class UserPreferenceDto : UpdateUserPreferenceDto

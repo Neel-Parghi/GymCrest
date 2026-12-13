@@ -23,5 +23,17 @@ namespace GymCrest.Domain.Entities
 
         public bool EmailNotificationsEnabled { get; set; } = true;
         public bool ShowGymBuddy { get; set; } = true;
+
+        // Phone reminders, scheduled on the device by the Android app. Times are "HH:mm", the member's local time.
+        public bool GymReminderEnabled { get; set; }
+        public string? GymReminderTime { get; set; }
+        /// <summary>One bit per weekday: bit 0 = Sunday … bit 6 = Saturday. 127 = every day.</summary>
+        public int GymReminderDays { get; set; } = 127;
+        public bool WaterReminderEnabled { get; set; }
+        public int WaterReminderIntervalHours { get; set; } = 2;
+        public string? WaterReminderStart { get; set; }
+        public string? WaterReminderEnd { get; set; }
+        public bool ProteinReminderEnabled { get; set; }
+        public string? ProteinReminderTime { get; set; }
     }
 }
