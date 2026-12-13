@@ -1,0 +1,41 @@
+@use 'breakpoints' as bp;
+
+// Where toasts appear. Replaces ngx-toastr's stock stylesheet; each toast's look is AppToastComponent.
+.toast-container {
+  position: fixed;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none; // only the toasts themselves catch taps
+
+  &.toast-top-right {
+    top: 16px;
+    right: 16px;
+    align-items: flex-end;
+  }
+
+  &.toast-top-center {
+    top: 16px;
+    left: 0;
+    right: 0;
+    align-items: center;
+  }
+
+  &.toast-bottom-right {
+    bottom: 16px;
+    right: 16px;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+
+  // Phones: centred across the top, clear of the notch
+  @include bp.mobile {
+    &.toast-top-right,
+    &.toast-top-center {
+      top: calc(10px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      align-items: center;
+    }
+  }
+}

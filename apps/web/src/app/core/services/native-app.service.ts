@@ -4,6 +4,7 @@ import { App } from '@capacitor/app';
 import { ToastrService } from 'ngx-toastr';
 import { distinctUntilChanged, map } from 'rxjs';
 import { ANDROID_APP } from '../constants/android-app';
+import { ToastPayload } from '../../shared/components/app-toast/app-toast.component';
 import { UserPreferences } from '../models/user-settings.model';
 import { AuthApiService } from './auth-api.service';
 import { ReminderService } from './reminder.service';
@@ -77,11 +78,11 @@ export class NativeAppService {
       if (!isNewer(latestVersion, version)) return;
 
       this.toastr
-        .info('Tap here to download and install it.', `GymCrest ${latestVersion} is available`, {
+        .info('Download and install it now.', `GymCrest ${latestVersion} is available`, {
           disableTimeOut: true,
-          closeButton: true
+          payload: { action: 'Update' } satisfies ToastPayload
         })
-        // Links to other sites open in the phone's browser, which downloads the APK
+        // Update button or a tap on the toast. Links to other sites open in the phone's browser, which downloads the APK
         .onTap.subscribe(() => window.open(ANDROID_APP.downloadUrl, '_blank'));
     } catch {
       // Offline or GitHub rate limit: try again on the next launch

@@ -9,6 +9,7 @@ import { provideToastr } from 'ngx-toastr';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { AppToastComponent } from './shared/components/app-toast/app-toast.component';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,6 +25,10 @@ export const appConfig: ApplicationConfig = {
       timeOut: 3000,
       positionClass: 'toast-top-right',
       preventDuplicates: true,
+      // GymCrest's own toast design, a navy snackbar (replaces the stock green/blue/red boxes)
+      toastComponent: AppToastComponent,
+      toastClass: 'gc-toast',
+      easeTime: 250,
     }),
   ]
 };

@@ -1,0 +1,31 @@
+@let _options = options();
+@let _kind = kind();
+
+<span class="toast-icon" aria-hidden="true"><i class="fa-solid {{ _kind.icon }}"></i></span>
+
+<div class="toast-body" [class.solo]="!title()" [attr.role]="_kind.role">
+  @if (title()) {
+    <p class="toast-title">
+      {{ title() }}
+      @if (duplicatesCount) {
+        <span class="toast-count">×{{ duplicatesCount + 1 }}</span>
+      }
+    </p>
+  }
+  @if (message()) {
+    @if (_options.enableHtml) {
+      <p class="toast-message" [innerHTML]="message()"></p>
+    } @else {
+      <p class="toast-message">{{ message() }}</p>
+    }
+  }
+</div>
+
+<!-- No handler: the click reaches the toast itself, which runs its onTap -->
+@if (action(); as label) {
+  <button type="button" class="toast-action">{{ label }}</button>
+}
+
+<button type="button" class="toast-close" aria-label="Dismiss" (click)="dismiss($event)">
+  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+</button>
