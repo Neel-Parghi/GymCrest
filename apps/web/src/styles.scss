@@ -113,6 +113,22 @@ html.installed-app {
   @include m.thin-scrollbar;
 }
 
+/* Android app (class set in index.html): no scrollbars, like other phone apps; scrolling by touch still works.
+   Android draws the thin scrollbar above as a permanent bar on every scrolling area. */
+html.native-app,
+html.native-app * {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A slightly too-wide element shouldn't let the whole screen slide sideways in the app */
+html.native-app body {
+  overflow-x: clip;
+}
+
 @include bp.laptop {
   :root {
     --sidebar-width: 220px;
