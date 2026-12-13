@@ -1,0 +1,123 @@
+name: Android app
+
+# Builds the signed Android APK (Capacitor shell around the Angular app) on GitHub's machines,
+# so no Android Studio or SDK is needed locally.
+#
+# - Release: push a tag like android-v1.2.0. The APK is published as a GitHub Release; the website's
+#   "Android app" link always downloads the newest one, and older installs are offered the update.
+# - Test build: Actions → Android app → Run workflow, or any push to a feature branch that changes the
+#   native project. The APK is attached to the run (Artifacts), nothing is released.
+#
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64    the release key (.p12), base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD  its password
+#   ANDROID_KEY_ALIAS          the key's alias inside it
+# Always the same key: Android refuses an update signed with a different one.
+on:
+  push:
+    tags: ['android-v*']
+    branches: ['feature/**']
+    paths:
+      - apps/web/android/**
+      - apps/web/capacitor.config.ts
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write # create the release
+
+jobs:
+  apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v5
+
+      # Capacitor 9's CLI needs Node 24
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # The Android SDK is already installed on GitHub's ubuntu machines (ANDROID_HOME)
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web app
+        run: npx ng build
+
+      - name: Copy web app into the Android project
+        run: npx cap sync android
+
+      # Tag android-v1.2.0 → 1.2.0. Test builds get 0.0.<run>, so the app offers them the latest release.
+      # versionCode must only go up (Android won't install a lower one over a higher one): the run number does.
+      - name: Work out the version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/android-v* ]]; then
+            echo "name=${GITHUB_REF_NAME#android-v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=0.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Write the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing; an unsigned APK can't be installed."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.p12"
+
+      - name: Build signed APK
+        working-directory: apps/web/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.p12
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -PversionCode=${{ steps.version.outputs.code }} \
+            -PversionName=${{ steps.version.outputs.name }}
+          # Fixed name: the website links to releases/latest/download/GymCrest.apk
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/GymCrest.apk"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+
+      - name: Attach APK to this run
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v5
+        with:
+          name: GymCrest-${{ steps.version.outputs.name }}
+          path: ${{ runner.temp }}/GymCrest.apk
+          retention-days: 14
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/GymCrest.apk" \
+            --title "GymCrest for Android ${{ steps.version.outputs.name }}" \
+            --notes "Download **GymCrest.apk** below and open it on your Android phone. If asked, allow your browser to install apps." \
+            --latest

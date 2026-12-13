@@ -11,6 +11,7 @@ import { PlatformStatusService } from '../../core/services/platform-status.servi
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SwipeDotsDirective } from './swipe-dots.directive';
 import { PwaInstallService } from '../../core/services/pwa-install.service';
+import { ANDROID_APP } from '../../core/constants/android-app';
 
 interface HeroMessage {
   lead: string;
@@ -62,6 +63,8 @@ export class LandingComponent implements OnInit {
   private readonly pwaInstall = inject(PwaInstallService);
   readonly installMode = this.pwaInstall.mode;
   readonly installHint = signal(false);
+  /** Direct download of the newest Android APK (GitHub Releases) */
+  readonly androidApkUrl = ANDROID_APP.downloadUrl;
 
   readonly heroMessages: HeroMessage[] = [
     {
