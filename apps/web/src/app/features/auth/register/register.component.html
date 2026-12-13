@@ -59,7 +59,7 @@
             <p class="role-note">Trainers and staff: use the invitation email from your gym instead.</p>
           </div>
 
-          <div class="role-chip" *ngIf="selectedRole && !isOtpStep">
+          <div class="role-chip" *ngIf="selectedRole && !isOtpStep && !isNativeApp">
             <span>Signing up as <strong>{{ selectedRole === 'GymOwner' ? 'Gym owner' : 'Member' }}</strong></span>
             <button type="button" (click)="setRole(null)">Change</button>
           </div>
