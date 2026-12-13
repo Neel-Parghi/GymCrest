@@ -4,4 +4,6 @@
     <string name="title_activity_main">GymCrest</string>
     <string name="package_name">com.gymcrest.app</string>
     <string name="custom_url_scheme">com.gymcrest.app</string>
+    <!-- Opened from Health Connect's permission screen ("Privacy policy") -->
+    <string name="health_connect_privacy_policy_url">https://gymcrest.vercel.app/privacy-policy</string>
 </resources>

@@ -20,6 +20,7 @@
   .area-announcements { order: 2; }
   .area-hero { order: 3; }
   .area-activity { order: 4; }
+  .area-steps { order: 4; } // right after activity (same order, later in the page)
   .area-nutrition { order: 5; }
   .area-routines { order: 6; }
   .area-body { order: 7; }
@@ -268,6 +269,76 @@
     }
 
     @include m.macro-colors;
+  }
+}
+
+.steps-today {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.steps-value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--m-ink);
+}
+
+.steps-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--m-muted);
+}
+
+// Last 7 days: thin bars, today's in the accent colour, days that met the goal in its soft tint
+.steps-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  height: 76px;
+}
+
+.steps-day {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+
+.steps-bar-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.steps-bar {
+  width: 100%;
+  max-width: 22px;
+  border-radius: 6px;
+  background: var(--m-line);
+  transition: height 0.6s ease;
+
+  .met & {
+    background: var(--m-accent-soft);
+  }
+
+  .today & {
+    background: var(--m-accent);
+  }
+}
+
+.steps-day-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--m-muted);
+
+  .today & {
+    color: var(--m-ink);
   }
 }
 
