@@ -38,22 +38,22 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Capacitor 9's CLI needs Node 24
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
+      # The Android SDK is already installed on GitHub's ubuntu machines (ANDROID_HOME)
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -106,7 +106,7 @@ jobs:
 
       - name: Attach APK to this run
         if: "!startsWith(github.ref, 'refs/tags/')"
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: GymCrest-${{ steps.version.outputs.name }}
           path: ${{ runner.temp }}/GymCrest.apk
