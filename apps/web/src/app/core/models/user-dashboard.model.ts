@@ -132,15 +132,8 @@ export interface NutritionToday {
   nextMeal: AssignedMealDto | null;
 }
 
-export interface GoalRing {
-  label: string;
-  pct: number;
-  value: string;
-  unit: string;
-}
-
 export interface ActivityRing {
-  key: 'calories' | 'active' | 'goal';
+  key: 'calories' | 'steps' | 'active';
   radius: number;
   dash: string;
 }

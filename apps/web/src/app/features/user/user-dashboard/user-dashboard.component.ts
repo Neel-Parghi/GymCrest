@@ -17,11 +17,11 @@ import { ActivePlanView, WorkoutSessionLogDto } from '../../../shared/models/wor
 import { PLANNED_STATUS, exerciseSetCount, loggedState, resolveScheduledDay, startOfWeek, toDateKey, weekRange } from '../../../shared/utils/workout-schedule';
 import { mealTimeToMinutes } from '../../../shared/utils/meal-time';
 import { NUTRITION_TARGET_FALLBACK, percentOf } from '../../../shared/utils/nutrition';
-import { goalLabel, toGoalId } from '../../../shared/constants/fitness-preferences';
+import { goalLabel } from '../../../shared/constants/fitness-preferences';
 import { GymBuddyComponent } from './components/gym-buddy/gym-buddy.component';
 import { recall, remember } from './components/gym-buddy/buddy-memory';
 import {
-  ActivityRing, BuddyEvent, BuddyFacts, DailyRoutineItem, GoalRing, MacroProgress, NutritionToday, RoutineForm, TodayWorkout,
+  ActivityRing, BuddyEvent, BuddyFacts, DailyRoutineItem, MacroProgress, NutritionToday, RoutineForm, TodayWorkout,
   UserDashboardSummary, WeekDay, WeekDayState
 } from '../../../core/models/user-dashboard.model';
 import { greetingFor } from '../../../shared/utils/greeting';
@@ -31,12 +31,10 @@ import { HEALTH_CONNECT_PLAY_URL, StepCounterService } from '../../../core/servi
 const STEP_GOAL = 8000;
 
 const WEEK_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const RING_RADII = { calories: 58, active: 44, goal: 30 };
+const RING_RADII = { calories: 58, steps: 44, active: 30 };
 const ROUTINE_PREVIEW = 5;
 /** From this hour the buddy points out a planned workout that hasn't been logged yet. */
 const NUDGE_FROM_HOUR = 18;
-/** Daily cardio the weight-loss and endurance goal rings aim for. */
-const CARDIO_TARGET_MINUTES = 30;
 
 @Component({
   selector: 'app-user-dashboard',
@@ -132,44 +130,24 @@ export class UserDashboardComponent implements OnInit {
     return !!summary && summary.showGymBuddy !== false;
   });
 
-  /**
-   * Today's training step towards the member's goal. Food is left out on purpose: the nutrition card
-   * already tracks calories and protein.
-   */
-  readonly goalRing = computed<GoalRing>(() => {
-    const s = this.summary();
-    switch (toGoalId(s?.goalTitle)) {
-      case 'weight_loss':
-      case 'endurance':
-        return this.goalProgress('Cardio', s?.cardioMinutesToday ?? 0, CARDIO_TARGET_MINUTES, 'min');
-      case 'flexibility': {
-        const routines = this.routines();
-        return routines.length
-          ? this.goalProgress('Routines', this.doneRoutineCount(), routines.length, 'done')
-          : this.exercisesRing();
-      }
-      default:
-        return this.exercisesRing();
-    }
-  });
-
   readonly activity = computed(() => {
     const s = this.summary();
     const calories = s?.caloriesBurnedToday ?? 0;
     const calorieTarget = s?.targetCaloriesBurn || 400;
     const active = s?.activeTrainingTimeMinutes ?? 0;
     const activeTarget = s?.targetTrainingTime || 60;
-    const goal = this.goalRing();
+    // Steps come from Health Connect in the app, or from the last sync on the website; null when there are none
+    const steps = this.steps.state() === 'ready' ? this.steps.today() : null;
     return {
       calories,
       calorieTarget,
+      steps,
       active,
       activeTarget,
-      goal,
       rings: [
         this.ring('calories', percentOf(calories, calorieTarget)),
-        this.ring('active', percentOf(active, activeTarget)),
-        this.ring('goal', goal.pct)
+        this.ring('steps', percentOf(steps ?? 0, STEP_GOAL)),
+        this.ring('active', percentOf(active, activeTarget))
       ] as ActivityRing[]
     };
   });
@@ -408,23 +386,6 @@ export class UserDashboardComponent implements OnInit {
         macro('Fats', 'fats', log.totalFats, log.targetFats || NUTRITION_TARGET_FALLBACK.fats)
       ]
     };
-  }
-
-  /**
-   * Exercises done against today's plan, e.g. 6 / 7 or 8 / 7 when extras were added. A rest day
-   * counts as complete; without a planned workout, any logged exercise fills the ring.
-   */
-  private exercisesRing(): GoalRing {
-    const workout = this.todayWorkout();
-    const done = this.summary()?.exercisesDoneToday ?? 0;
-    const planned = workout?.plannedExerciseCount ?? 0;
-    if (workout?.state === 'rest' && !done) return { label: 'Exercises', pct: 100, value: 'Rest day', unit: '' };
-    if (planned > 0) return this.goalProgress('Exercises', done, planned, 'done');
-    return { label: 'Exercises', pct: done > 0 ? 100 : 0, value: `${done}`, unit: 'done' };
-  }
-
-  private goalProgress(label: string, value: number, target: number, unit: string): GoalRing {
-    return { label, pct: percentOf(value, target), value: `${Math.round(value)} / ${Math.round(target)}`, unit };
   }
 
   private ring(key: ActivityRing['key'], pct: number): ActivityRing {

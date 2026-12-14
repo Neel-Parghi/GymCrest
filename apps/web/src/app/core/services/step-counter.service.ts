@@ -1,10 +1,12 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Health } from '@capgo/capacitor-health';
+import { StepsApiService } from './steps-api.service';
 
 /**
- * - `off`: website, nothing to show
+ * - `off`: nothing to show (website, and the member has never synced from the app)
  * - `unavailable`: Health Connect isn't on the phone (Android 13 and older need the Play Store app)
  * - `connect`: not allowed yet, show the connect button
  * - `denied`: refused; Health Connect won't ask again, so the member allows it in its settings
@@ -20,22 +22,28 @@ const DAYS_SHOWN = 7;
 export const HEALTH_CONNECT_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata';
 
 /**
- * Daily steps from Health Connect (Android app only). Health Connect combines the phone's own step sensor
- * with watches and bands whose apps sync to it (Samsung Health, Fitbit, Mi Fitness, Wear OS…).
+ * Daily steps. In the Android app they come from Health Connect, which combines the phone's own step sensor
+ * with watches and bands whose apps sync to it (Samsung Health, Fitbit, Mi Fitness, Wear OS…), and are
+ * uploaded to the server. On the website they are read back from the server.
  */
 @Injectable({ providedIn: 'root' })
 export class StepCounterService {
-  private readonly isNative = Capacitor.isNativePlatform();
+  readonly isNative = Capacitor.isNativePlatform();
+  private readonly api = inject(StepsApiService);
   private resumeListening = false;
+  /** What was last uploaded, so an unchanged refresh doesn't upload again */
+  private lastUploaded = '';
 
   readonly state = signal<StepsState>(this.isNative ? 'loading' : 'off');
+  /** Website only: when the app last sent steps */
+  readonly syncedOn = signal<Date | null>(null);
   /** The last 7 days, oldest first; today is last */
   readonly days = signal<StepDay[]>([]);
   readonly today = computed(() => this.days().at(-1)?.steps ?? 0);
 
   /** Reads the latest numbers without asking for anything. Also re-runs whenever the app comes back to the front. */
   async refresh(): Promise<void> {
-    if (!this.isNative) return;
+    if (!this.isNative) return this.loadFromServer();
     this.listenForResume();
     try {
       const { available } = await Health.isAvailable();
@@ -93,6 +101,38 @@ export class StepCounterService {
     }
     this.days.set(days);
     this.state.set('ready');
+    this.upload(days);
+  }
+
+  /** Sends the days to the server in the background; a failed upload is retried on the next refresh */
+  private upload(days: StepDay[]): void {
+    const body = { days: days.map(d => ({ date: isoDay(d.date), steps: d.steps })) };
+    const json = JSON.stringify(body);
+    if (json === this.lastUploaded) return;
+    this.lastUploaded = json;
+    this.api.syncMySteps(body).subscribe({ error: () => (this.lastUploaded = '') });
+  }
+
+  /** Website: shows what the app synced; stays hidden for members who never used the app */
+  private async loadFromServer(): Promise<void> {
+    try {
+      const { data } = await firstValueFrom(this.api.getMySteps(DAYS_SHOWN));
+      if (!data?.lastSyncedOn) {
+        this.state.set('off');
+        return;
+      }
+      // the server may add tomorrow (time zone ahead of IST); the card shows the last 7 days up to today here
+      const todayKey = isoDay(new Date());
+      const days = data.days
+        .filter(d => d.date <= todayKey)
+        .slice(-DAYS_SHOWN)
+        .map(d => ({ date: parseDay(d.date), steps: d.steps }));
+      this.days.set(days);
+      this.syncedOn.set(new Date(data.lastSyncedOn));
+      this.state.set('ready');
+    } catch {
+      this.state.set('off');
+    }
   }
 
   /** Steps keep counting while the app is in the background: refresh when it comes back */
@@ -101,6 +141,19 @@ export class StepCounterService {
     this.resumeListening = true;
     App.addListener('resume', () => this.refresh());
   }
+}
+
+/** "yyyy-MM-dd" in local time */
+function isoDay(date: Date): string {
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${mm}-${dd}`;
+}
+
+/** "yyyy-MM-dd" to local midnight */
+function parseDay(value: string): Date {
+  const [y, m, d] = value.split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
 function dayKey(date: Date): string {
