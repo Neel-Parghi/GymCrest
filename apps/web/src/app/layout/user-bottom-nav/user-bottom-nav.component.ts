@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, HostListener, computed, inject, sig
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { BottomNavService } from '../../core/services/bottom-nav.service';
 import { BottomNavTab, MemberNavTabId, QuickLogAction } from '../../core/models/member-nav.model';
 
 @Component({
@@ -14,6 +15,7 @@ import { BottomNavTab, MemberNavTabId, QuickLogAction } from '../../core/models/
 })
 export class UserBottomNavComponent {
   private router = inject(Router);
+  private bottomNav = inject(BottomNavService);
 
   readonly tabs: BottomNavTab[] = [
     { id: 'home', label: 'Home', icon: 'fa-solid fa-house', route: '/user/dashboard', matches: ['/user/dashboard'] },
@@ -51,8 +53,8 @@ export class UserBottomNavComponent {
     return this.tabs.find(t => t.matches.some(m => url.startsWith(m)))?.id ?? null;
   });
 
-  /** The live workout screen is a focus view with its own action bar, so the nav steps aside. */
-  readonly hidden = computed(() => this.currentUrl().startsWith('/user/performance'));
+  /** Focus views step the nav aside: the live workout screen, and forms that ask for it (record measurement). */
+  readonly hidden = computed(() => this.currentUrl().startsWith('/user/performance') || this.bottomNav.focusMode());
 
   toggleLog(): void {
     this.isLogOpen.update(open => !open);

@@ -1,4 +1,5 @@
 @use 'member' as m;
+@use 'breakpoints' as bp;
 
 :host {
   display: block;
@@ -87,6 +88,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--m-gap);
+
+  // Phones/tablets: stays at the top while the rest of the page scrolls under it
+  @include bp.tablet {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 -4px;
+    padding: 8px 4px;
+    background: var(--bg-color);
+  }
 
   @include m.from-desktop {
     flex-direction: row;

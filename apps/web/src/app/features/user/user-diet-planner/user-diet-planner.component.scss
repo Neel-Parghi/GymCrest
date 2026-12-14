@@ -17,6 +17,20 @@
   }
 }
 
+.member-tabs {
+  display: block;
+
+  // Phones/tablets: stays at the top while the rest of the page scrolls under it
+  @include bp.tablet {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 -4px;
+    padding: 8px 4px;
+    background: var(--bg-color);
+  }
+}
+
 .page-head {
   padding: 0 4px;
 

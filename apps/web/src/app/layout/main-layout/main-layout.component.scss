@@ -21,6 +21,11 @@
   padding-bottom: calc(68px + env(safe-area-inset-bottom) + 24px);
 }
 
+// A screen hid the bottom nav for a focused task: give its space back
+.layout-wrapper.user-mobile-nav.nav-focus-mode .page-content {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
 .layout-inner {
   display: flex;
   width: 100%;
