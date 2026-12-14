@@ -4,5 +4,5 @@ export const LEGAL = {
   location: 'Ahmedabad, Gujarat, India',
   contactEmail: 'gymcrest.support@gmail.com',
   jurisdiction: 'Ahmedabad, Gujarat',
-  lastUpdated: '13 December 2026'
+  lastUpdated: '14 December 2026'
 } as const;

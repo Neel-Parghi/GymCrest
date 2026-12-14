@@ -342,6 +342,16 @@
   }
 }
 
+.steps-synced {
+  margin: 0.75rem 0 0;
+  font-size: 0.75rem;
+  color: var(--m-muted);
+
+  i {
+    margin-right: 0.25rem;
+  }
+}
+
 .announcements {
   display: flex;
   flex-direction: column;
@@ -718,6 +728,75 @@
   }
 }
 
+// Phones: the hero is the first thing on screen, so keep it tight enough that the next card peeks in
+@media (max-width: 767px) {
+  .hero {
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .hero > .hero-watermark {
+    font-size: 6.5rem;
+  }
+
+  .hero-date {
+    font-size: 0.75rem;
+  }
+
+  .streak {
+    padding: 4px 10px 4px 8px;
+    font-size: 0.75rem;
+  }
+
+  .hero-body {
+    gap: 2px;
+  }
+
+  .hero-title {
+    font-size: 1.5rem;
+  }
+
+  .hero-muscles {
+    font-size: 0.8125rem;
+  }
+
+  .hero-chips span {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+
+  .hero-side {
+    gap: 10px;
+  }
+
+  .month {
+    gap: 6px;
+  }
+
+  .month-value strong {
+    font-size: 1rem;
+  }
+
+  .week-day {
+    gap: 4px;
+
+    .week-label {
+      font-size: 0.6875rem;
+    }
+
+    .week-dot {
+      width: 24px;
+      height: 24px;
+      font-size: 0.6875rem;
+    }
+  }
+
+  .hero-cta {
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+}
+
 .activity {
   display: flex;
   align-items: center;
@@ -747,7 +826,7 @@
     stroke: var(--m-accent);
   }
 
-  [data-ring='goal'] {
+  [data-ring='steps'] {
     stroke: var(--m-good);
   }
 
@@ -778,17 +857,6 @@
     color: var(--m-muted);
   }
 
-  .goal-tag {
-    font-weight: 600;
-    text-transform: none;
-    letter-spacing: 0;
-    opacity: 0.8;
-
-    &::before {
-      content: '· ';
-    }
-  }
-
   dd {
     margin: 0;
     @include m.display-number;
@@ -816,7 +884,7 @@
     background: var(--m-accent);
   }
 
-  &[data-ring='goal'] {
+  &[data-ring='steps'] {
     background: var(--m-good);
   }
 }

@@ -38,5 +38,10 @@ namespace GymCrest.Domain.Interface
         Task AddDailyRoutineCompletionAsync(DailyRoutineCompletion completion);
         
         Task UpdateDailyRoutineCompletionAsync(DailyRoutineCompletion completion);
+
+        /// <summary>Step rows for the user from <paramref name="from"/> to <paramref name="to"/> (inclusive dates), tracked for updating.</summary>
+        Task<List<DailySteps>> GetDailyStepsAsync(Guid userId, DateTime from, DateTime to);
+
+        Task AddDailyStepsAsync(DailySteps day);
     }
 }

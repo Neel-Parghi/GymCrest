@@ -28,6 +28,7 @@ namespace GymCrest.Infrastructure.Repositories
             await _dbContext.WorkoutSessionLogs.Where(l => l.UserId == userId).ExecuteDeleteAsync();
             await _dbContext.DietLogs.Where(l => l.MemberId == userId).ExecuteDeleteAsync();
             await _dbContext.MemberMeasurements.Where(m => m.UserId == userId).ExecuteDeleteAsync();
+            await _dbContext.DailySteps.Where(s => s.UserId == userId).ExecuteDeleteAsync();
             await _dbContext.MemberPlanAssignments.Where(a => a.UserId == userId).ExecuteDeleteAsync();
             await _dbContext.MemberDietAssignments.Where(a => a.UserId == userId).ExecuteDeleteAsync();
             await _dbContext.WorkoutPlans.Where(p => p.CreatedBy == userId && p.IsCustom).ExecuteDeleteAsync();

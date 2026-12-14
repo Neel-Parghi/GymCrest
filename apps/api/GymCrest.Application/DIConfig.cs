@@ -36,6 +36,7 @@ namespace GymCrest.Application
             services.AddScoped<IResourceAccessService, ResourceAccessService>();
 
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IStepService, StepService>();
 
             services.AddScoped<ISaaSPlanService, SaaSPlanService>();
 

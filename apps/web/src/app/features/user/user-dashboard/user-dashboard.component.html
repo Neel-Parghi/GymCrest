@@ -276,18 +276,22 @@
             <dd>{{ activity().calories | number:'1.0-0' }}<small> / {{ activity().calorieTarget | number:'1.0-0' }} kcal</small></dd>
           </div>
           <div class="legend-row">
-            <dt><span class="dot" data-ring="active"></span>Active</dt>
-            <dd>{{ activity().active }}<small> / {{ activity().activeTarget }} min</small></dd>
+            <dt><span class="dot" data-ring="steps"></span>Steps</dt>
+            @if (activity().steps !== null) {
+              <dd>{{ activity().steps | number }}<small> / {{ stepGoal | number }}</small></dd>
+            } @else {
+              <dd>-<small> {{ steps.isNative ? 'connect below' : 'sync from the app' }}</small></dd>
+            }
           </div>
           <div class="legend-row">
-            <dt><span class="dot" data-ring="goal"></span>{{ activity().goal.label }}<small class="goal-tag">{{ goalTitle() }}</small></dt>
-            <dd>{{ activity().goal.value }}@if (activity().goal.unit) {<small> {{ activity().goal.unit }}</small>}</dd>
+            <dt><span class="dot" data-ring="active"></span>Active</dt>
+            <dd>{{ activity().active }}<small> / {{ activity().activeTarget }} min</small></dd>
           </div>
         </dl>
       </div>
     </section>
 
-    <!-- Android app only: daily steps from Health Connect (phone + watch) -->
+    <!-- Daily steps: Health Connect in the Android app; on the website, what the app last synced -->
     @if (steps.state() !== 'off') {
       <section class="card area-steps">
         <div class="card-head">
@@ -312,6 +316,9 @@
                 </div>
               }
             </div>
+            @if (steps.syncedOn(); as syncedOn) {
+              <p class="steps-synced"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Synced from the app {{ syncedOn | date: 'd MMM, h:mm a' }}</p>
+            }
           }
           @case ('connect') {
             <p class="empty">See your daily steps from this phone and your watch, through Google's Health Connect.</p>

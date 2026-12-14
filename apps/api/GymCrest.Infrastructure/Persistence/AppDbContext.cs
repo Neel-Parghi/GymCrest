@@ -23,6 +23,8 @@ namespace GymCrest.Infrastructure.Persistence
         
         public DbSet<DailyRoutineCompletion> DailyRoutineCompletions { get; set; }
 
+        public DbSet<DailySteps> DailySteps { get; set; }
+
         public DbSet<UserSecurity> UserSecurities { get; set; }
 
         public DbSet<Gym> Gyms { get; set; }
@@ -573,6 +575,16 @@ namespace GymCrest.Infrastructure.Persistence
                 entity.HasOne(dr => dr.User)
                       .WithMany()
                       .HasForeignKey(dr => dr.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // DailySteps configuration: one row per member per day
+            modelBuilder.Entity<DailySteps>(entity =>
+            {
+                entity.HasIndex(x => new { x.UserId, x.Date }).IsUnique();
+                entity.HasOne(x => x.User)
+                      .WithMany()
+                      .HasForeignKey(x => x.UserId)
                       .OnDelete(DeleteBehavior.Cascade);
             });
 

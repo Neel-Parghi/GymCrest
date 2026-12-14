@@ -45,6 +45,7 @@ export const API_CONSTANTS = {
     ONBOARDING_PREVIEW_TARGETS: 'users/onboarding/preview-targets',
     DASHBOARD: 'users/dashboard',
     ROUTINES: 'users/routines',
+    STEPS: 'users/steps',
     AVAILABLE_PLANS: 'user-plans/available'
   },
   GYM: {
