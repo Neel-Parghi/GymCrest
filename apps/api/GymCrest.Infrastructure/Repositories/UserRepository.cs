@@ -584,5 +584,19 @@ namespace GymCrest.Infrastructure.Repositories
             _dbContext.DailyRoutineCompletions.Update(completion);
             return Task.CompletedTask;
         }
+
+        public Task<List<DailySteps>> GetDailyStepsAsync(Guid userId, DateTime from, DateTime to)
+        {
+            return _dbContext.DailySteps
+                .Where(s => s.UserId == userId && s.Date >= from && s.Date <= to)
+                .OrderBy(s => s.Date)
+                .ToListAsync();
+        }
+
+        public Task AddDailyStepsAsync(DailySteps day)
+        {
+            _dbContext.DailySteps.Add(day);
+            return Task.CompletedTask;
+        }
     }
 }

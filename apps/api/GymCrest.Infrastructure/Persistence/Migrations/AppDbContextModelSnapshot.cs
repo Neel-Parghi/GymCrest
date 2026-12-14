@@ -375,6 +375,41 @@ namespace GymCrest.Infrastructure.Persistence.Migrations
                     b.ToTable("DailyRoutineCompletions");
                 });
 
+            modelBuilder.Entity("GymCrest.Domain.Entities.DailySteps", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Steps")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("DailySteps");
+                });
+
             modelBuilder.Entity("GymCrest.Domain.Entities.DietLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3110,6 +3145,17 @@ namespace GymCrest.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("GymCrest.Domain.Entities.DailyRoutineCompletion", b =>
+                {
+                    b.HasOne("GymCrest.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GymCrest.Domain.Entities.DailySteps", b =>
                 {
                     b.HasOne("GymCrest.Domain.Entities.User", "User")
                         .WithMany()
