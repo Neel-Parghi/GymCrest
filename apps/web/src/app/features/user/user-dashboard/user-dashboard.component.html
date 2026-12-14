@@ -272,7 +272,9 @@
         </svg>
         <dl class="legend">
           <div class="legend-row">
-            <dt><span class="dot" data-ring="calories"></span>Burned</dt>
+            <dt><span class="dot" data-ring="calories"></span>Burned
+              @if (activity().stepCalories > 0) {<small class="legend-note">{{ activity().stepCalories | number }} from steps</small>}
+            </dt>
             <dd>{{ activity().calories | number:'1.0-0' }}<small> / {{ activity().calorieTarget | number:'1.0-0' }} kcal</small></dd>
           </div>
           <div class="legend-row">
