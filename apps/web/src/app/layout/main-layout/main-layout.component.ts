@@ -1,3 +1,4 @@
+import { BottomNavService } from '../../core/services/bottom-nav.service';
 import { Component, inject, OnInit, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
@@ -32,6 +33,7 @@ export class MainLayoutComponent implements OnInit {
   private profileService = inject(ProfileService);
   private themeService = inject(ThemeService);
   private router = inject(Router);
+  readonly bottomNav = inject(BottomNavService);
   private readonly navService = inject(NavigationService);
   private gymService = inject(GymService);
   private gymSettingsService = inject(GymSettingsService);

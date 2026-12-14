@@ -1,4 +1,5 @@
-<div class="layout-wrapper" [class.user-mobile-nav]="isUserRole && (isTabletOrBelow$ | async)">
+<div class="layout-wrapper" [class.user-mobile-nav]="isUserRole && (isTabletOrBelow$ | async)"
+  [class.nav-focus-mode]="bottomNav.focusMode()">
 
   <div class="sidebar-backdrop" *ngIf="isMobileSidebarOpen" (click)="closeMobileSidebar()"></div>
 

@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, S
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FIELD_LIMITS } from '../../../../../shared/constants/validation.constants';
+import { BottomNavService } from '../../../../../core/services/bottom-nav.service';
 import { HealthTrackerHistoryComponent } from './components/health-tracker-history/health-tracker-history.component';
 import { HealthTrackerFormComponent } from './components/health-tracker-form/health-tracker-form.component';
 import { HealthTrackerReportComponent } from './components/health-tracker-report/health-tracker-report.component';
@@ -23,6 +24,7 @@ import { HealthTrackerReportComponent } from './components/health-tracker-report
 })
 export class PTMemberDetailHealthTrackerComponent implements OnInit, OnChanges, OnDestroy {
   private fb = inject(FormBuilder);
+  private bottomNav = inject(BottomNavService);
 
   @Input() measurements: any[] = [];
   @Input() isLoadingLogs = false;
@@ -33,7 +35,15 @@ export class PTMemberDetailHealthTrackerComponent implements OnInit, OnChanges, 
   measurementForm!: FormGroup;
   activeTrackerMode: 'basic' | 'advanced' = 'basic';
   expandedLogs: { [key: string]: boolean } = {};
-  showForm = false;
+  private _showForm = false;
+  /** The record form is a focused task, so the member bottom nav steps aside while it's open */
+  get showForm(): boolean {
+    return this._showForm;
+  }
+  set showForm(value: boolean) {
+    this._showForm = value;
+    this.bottomNav.focusMode.set(value);
+  }
   selectedLog: any = null;
   showDrawer = false;
 
@@ -62,6 +72,7 @@ export class PTMemberDetailHealthTrackerComponent implements OnInit, OnChanges, 
 
   ngOnDestroy(): void {
     document.body.classList.remove('modal-open');
+    this.bottomNav.focusMode.set(false);
   }
 
   previousLog: any = null;

@@ -29,6 +29,12 @@ import { HEALTH_CONNECT_PLAY_URL, StepCounterService } from '../../../core/servi
 
 /** Daily step goal for the steps card. Fixed for now; can become a setting later. */
 const STEP_GOAL = 8000;
+/**
+ * Walking burns roughly 0.0005 kcal per step for each kg of body weight (≈ 0.035 kcal a step at 70 kg,
+ * so 8,000 steps ≈ 280 kcal). An estimate only, shown on the dashboard and never stored.
+ */
+const KCAL_PER_STEP_PER_KG = 0.0005;
+const FALLBACK_WEIGHT_KG = 70;
 
 const WEEK_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const RING_RADII = { calories: 58, steps: 44, active: 30 };
@@ -132,14 +138,18 @@ export class UserDashboardComponent implements OnInit {
 
   readonly activity = computed(() => {
     const s = this.summary();
-    const calories = s?.caloriesBurnedToday ?? 0;
     const calorieTarget = s?.targetCaloriesBurn || 400;
     const active = s?.activeTrainingTimeMinutes ?? 0;
     const activeTarget = s?.targetTrainingTime || 60;
     // Steps come from Health Connect in the app, or from the last sync on the website; null when there are none
     const steps = this.steps.state() === 'ready' ? this.steps.today() : null;
+    // Burned = logged workouts + an estimate for today's steps
+    const workoutCalories = s?.caloriesBurnedToday ?? 0;
+    const stepCalories = Math.round((steps ?? 0) * (s?.currentWeight || FALLBACK_WEIGHT_KG) * KCAL_PER_STEP_PER_KG);
+    const calories = workoutCalories + stepCalories;
     return {
       calories,
+      stepCalories,
       calorieTarget,
       steps,
       active,

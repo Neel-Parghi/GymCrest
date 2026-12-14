@@ -1,34 +1,40 @@
-.user-page-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  // padding-bottom: 30px;
-  margin-top: 12px;
+@use 'breakpoints' as bp;
 
-  ::ng-deep {
-    .health-tracker-panel {
-      height: calc(100vh - 110px);
-    }
+// The page fills the screen: the panel's header stays put and only its content scrolls inside it
+// (history list, or the record-measurement form).
+:host {
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: 12px;
+
+  @include bp.tablet {
+    padding-top: 4px;
   }
 }
 
-.header-section {
+.user-page-wrapper {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
+  flex-direction: column;
+  height: 100%;
 
-  .page-title {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--text-main);
-    margin: 0 0 4px 0;
-  }
+  ::ng-deep {
+    app-member-detail-health-tracker,
+    .tab-pane-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
 
-  .page-subtitle {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    margin: 0;
+    .health-tracker-panel {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+    }
+
+    .progress-tab-layout {
+      min-height: 0;
+    }
   }
 }

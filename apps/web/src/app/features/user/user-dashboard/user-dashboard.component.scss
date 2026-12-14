@@ -857,6 +857,17 @@
     color: var(--m-muted);
   }
 
+  .legend-note {
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    opacity: 0.8;
+
+    &::before {
+      content: '· ';
+    }
+  }
+
   dd {
     margin: 0;
     @include m.display-number;
